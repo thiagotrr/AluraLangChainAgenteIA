@@ -20,12 +20,18 @@ class ExtratorDeEstudante(BaseModel):
 
 class DadosDeEstudante(BaseTool):
     name: str = "DadosDeEstudante"
-    description: str = "Esta ferramenta extrai o histórico e preferências de um estudante de acordo com seu histórico."
+    description: str = """Esta ferramenta extrai o histórico e preferências de um estudante de acordo com seu histórico.
+                    Passe para esta ferramenta, como argumento, o nome do estudante. """
     
     def _run(self, input: str) -> str:
         llm = ChatOpenAI(model = "gpt-4o", api_key = os.getenv("OPENAI_API_KEY"))  # type: ignore
         parser = JsonOutputParser(pydantic_object=ExtratorDeEstudante)
-        template = PromptTemplate(template="""Você deve analisar a {input} e extrair o nome do usuário informado.
+        template = PromptTemplate(template="""Você deve analisar a {input} e extrair o nome informado em letras minúsculas.
+                            Entrada:
+                            --------------
+                            {input}
+                            --------------
+                            
                             Fromato de saída:
                             {formato_saida}""", 
                             input_variables=["input"],
@@ -34,6 +40,7 @@ class DadosDeEstudante(BaseTool):
         resposta = chain.invoke({"input" : input})
         estudante = resposta["estudante"]
         estudante = estudante.lower()
+        estudante = input.lower().strip()
         dados = busca_dados_de_estudante(estudante)
         print("Achei")
         print(dados)
@@ -52,7 +59,10 @@ class PerfilAcademicoDeEstudante(BaseModel):
 
 class PerfilAcademico(BaseTool):
     name: str = "PerfilAcademico"
-    description: str = """Cria o perfil acadêmico de um estudante. Esta ferramenta requer como entrada os dados de estudante informado."""
+    description: str = """Cria o perfil acadêmico de um estudante. Esta ferramenta requer como entrada os dados de estudante informado.
+            Esta ferramenta requer como entrada os dados do estudante;
+            Esta ferramenta não é capaz de buscar os dados do estudante;
+            Avisar que devem ser buscados os dados do estudante antes de invocar a ferramenta."""
     
     def _run(self, input: str) -> str:
         llm = ChatOpenAI(model = "gpt-4o", api_key = os.getenv("OPENAI_API_KEY"))  # type: ignore

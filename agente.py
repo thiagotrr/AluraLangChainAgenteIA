@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.agents import Tool
-from langchain.agents import create_openai_tools_agent
+from langchain.agents import create_openai_tools_agent, create_react_agent
 from langchain import hub
 from estudante import DadosDeEstudante, PerfilAcademico
 
@@ -25,6 +25,9 @@ class AgenteOpenAiFunctions:
         ]
         print(1)
         #llm, tools e um prompt que diga que tenho as tools!
-        prompt = hub.pull("hwchase17/openai-functions-agent")
-        self.agente = create_openai_tools_agent(llm, self.tools, prompt)
+        # prompt = hub.pull("hwchase17/openai-functions-agent")
+        # self.agente = create_openai_tools_agent(llm, self.tools, prompt)
+
+        prompt = hub.pull("hwchase17/react")
+        self.agente = create_react_agent(llm, self.tools, prompt)
         
